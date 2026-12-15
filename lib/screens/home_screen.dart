@@ -1,35 +1,258 @@
 import 'package:flutter/material.dart';
 
-// Halaman Beranda.
-// Rencana minggu 2: sapaan, search, event unggulan, GridView kategori.
-class HomeScreen extends StatelessWidget {
+import '../data/event_data.dart';
+import '../models/event.dart';
+import '../theme/app_theme.dart';
+import '../widgets/category_tile.dart';
+import '../widgets/event_card.dart';
+import '../widgets/featured_event_card.dart';
+import '../widgets/section_title.dart';
+
+// Halaman Beranda: sapaan, pencarian, event unggulan, grid kategori,
+// dan event yang segera hadir.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _kataKunci = '';
+  String _kategoriDipilih = semuaKategori;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _sedangMenyaring =>
+      _kataKunci.isNotEmpty || _kategoriDipilih != semuaKategori;
+
+  List<Event> get _hasilSaring {
+    return eventTerurut.where((event) {
+      final cocokKategori = _kategoriDipilih == semuaKategori ||
+          event.category == _kategoriDipilih;
+      final cocokCari =
+          event.title.toLowerCase().contains(_kataKunci.toLowerCase());
+      return cocokKategori && cocokCari;
+    }).toList();
+  }
+
+  void _bukaDetail() {
+    // Sementara: data event baru dikirim ke Detail di minggu ke-3
+    Navigator.pushNamed(context, '/detail');
+  }
+
+  void _resetSaringan() {
+    setState(() {
+      _kataKunci = '';
+      _kategoriDipilih = semuaKategori;
+      _searchController.clear();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Layar lebar (tablet / landscape) memakai 8 kolom kategori
+    final lebarLayar = MediaQuery.of(context).size.width;
+    final jumlahKolom = lebarLayar >= 600 ? 8 : 4;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('EventKu Planner')),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.celebration_rounded, size: 64),
-              SizedBox(height: 16),
-              Text(
-                'Halo, selamat datang!',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Temukan event seru di Semarang.',
-                textAlign: TextAlign.center,
-              ),
+              _buildHeader(),
+              _buildPencarian(),
+              if (_sedangMenyaring) ...[
+                const SizedBox(height: 20),
+                _buildGridKategori(jumlahKolom),
+                const SizedBox(height: 12),
+                _buildHasilSaring(),
+              ] else ...[
+                const SizedBox(height: 16),
+                const SectionTitle(title: 'Event Unggulan'),
+                const SizedBox(height: 8),
+                _buildEventUnggulan(),
+                const SizedBox(height: 20),
+                const SectionTitle(title: 'Kategori'),
+                const SizedBox(height: 12),
+                _buildGridKategori(jumlahKolom),
+                const SizedBox(height: 16),
+                const SectionTitle(title: 'Segera Hadir'),
+                const SizedBox(height: 8),
+                for (final event in eventTerurut.take(3))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: EventCard(event: event, onTap: _bukaDetail),
+                  ),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Halo, Heydie!',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Mau ikut event apa minggu ini?',
+                  style: TextStyle(fontSize: 13, color: AppColors.teksRedup),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [AppColors.aksen, AppColors.pink],
+              ),
+            ),
+            child: const CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.kartu2,
+              child: Text(
+                'HZ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPencarian() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (nilai) => setState(() => _kataKunci = nilai),
+        decoration: InputDecoration(
+          hintText: 'Cari event...',
+          hintStyle: const TextStyle(color: AppColors.teksRedup),
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: _kataKunci.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _kataKunci = '');
+                  },
+                ),
+          filled: true,
+          fillColor: AppColors.kartu,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEventUnggulan() {
+    final daftar = eventUnggulan;
+    return SizedBox(
+      height: 210,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: daftar.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 14),
+        itemBuilder: (context, index) {
+          return SizedBox(
+            width: 280,
+            child: FeaturedEventCard(
+              event: daftar[index],
+              onTap: _bukaDetail,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildGridKategori(int jumlahKolom) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      itemCount: kategoriList.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: jumlahKolom,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: 88,
+      ),
+      itemBuilder: (context, index) {
+        final kategori = kategoriList[index];
+        return CategoryTile(
+          kategori: kategori,
+          selected: _sedangMenyaring && kategori.nama == _kategoriDipilih,
+          onTap: () => setState(() => _kategoriDipilih = kategori.nama),
+        );
+      },
+    );
+  }
+
+  Widget _buildHasilSaring() {
+    final hasil = _hasilSaring;
+    final judul = _kategoriDipilih == semuaKategori
+        ? 'Hasil pencarian'
+        : 'Event $_kategoriDipilih';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(
+          title: '$judul (${hasil.length})',
+          actionText: 'Reset',
+          onAction: _resetSaringan,
+        ),
+        const SizedBox(height: 8),
+        if (hasil.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Center(
+              child: Text(
+                'Event tidak ditemukan.',
+                style: TextStyle(color: AppColors.teksRedup),
+              ),
+            ),
+          )
+        else
+          for (final event in hasil)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: EventCard(event: event, onTap: _bukaDetail),
+            ),
+      ],
     );
   }
 }
