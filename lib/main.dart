@@ -4,6 +4,7 @@ import 'screens/add_agenda_screen.dart';
 import 'screens/event_detail_screen.dart';
 import 'screens/main_navigation.dart';
 import 'screens/profile_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const EventKuApp());
@@ -17,13 +18,7 @@ class EventKuApp extends StatelessWidget {
     return MaterialApp(
       title: 'EventKu Planner',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3D7BFF),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.gelap,
       // Halaman awal dan named route (dilengkapi di minggu 3)
       initialRoute: '/',
       routes: {
