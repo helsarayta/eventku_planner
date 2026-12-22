@@ -58,8 +58,11 @@ class EventCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.calendar_month_rounded,
-                            size: 13, color: AppColors.teksRedup),
+                        const Icon(
+                          Icons.calendar_month_rounded,
+                          size: 13,
+                          color: AppColors.teksRedup,
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -67,17 +70,26 @@ class EventCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 12, color: AppColors.teksRedup),
+                              fontSize: 12,
+                              color: AppColors.teksRedup,
+                            ),
                           ),
                         ),
-                        Text(
-                          formatHarga(event.price),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: event.isGratis
-                                ? AppColors.pink
-                                : Colors.white,
+                        const SizedBox(width: 6),
+                        // Expanded: di layar sempit harga ikut menyusut
+                        Expanded(
+                          child: Text(
+                            formatHarga(event.price),
+                            textAlign: TextAlign.right,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: event.isGratis
+                                  ? AppColors.pink
+                                  : Colors.white,
+                            ),
                           ),
                         ),
                       ],
@@ -86,8 +98,10 @@ class EventCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppColors.teksRedup),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.teksRedup,
+              ),
             ],
           ),
         ),
