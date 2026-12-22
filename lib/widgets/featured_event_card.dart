@@ -36,8 +36,10 @@ class FeaturedEventCard extends StatelessWidget {
               top: 12,
               left: 12,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -86,8 +88,11 @@ class FeaturedEventCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.location_on_rounded,
-                          size: 14, color: AppColors.aksen2),
+                      const Icon(
+                        Icons.location_on_rounded,
+                        size: 14,
+                        color: AppColors.aksen2,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -95,7 +100,9 @@ class FeaturedEventCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFFD5D8E2)),
+                            fontSize: 12,
+                            color: Color(0xFFD5D8E2),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
