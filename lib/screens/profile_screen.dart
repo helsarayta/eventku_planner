@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../data/agenda_store.dart';
 import '../data/event_data.dart';
+import '../models/agenda.dart';
+import '../routes.dart';
 import '../theme/app_theme.dart';
 
 // Halaman Profil: identitas pembuat aplikasi dan info aplikasi.
@@ -44,10 +47,11 @@ class ProfileScreen extends StatelessWidget {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
-          const _InfoTile(
+          _InfoTile(
             icon: Icons.info_rounded,
             label: 'Tentang Aplikasi',
             nilai: 'EventKu Planner',
+            onTap: () => Navigator.pushNamed(context, AppRoutes.tentang),
           ),
           const _InfoTile(
             icon: Icons.verified_rounded,
@@ -109,36 +113,46 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildStatistik() {
     return Row(
       children: [
-        _buildKotakAngka('${eventList.length}', 'Event'),
+        Expanded(child: _buildKotakAngka('${eventList.length}', 'Event')),
         const SizedBox(width: 12),
-        _buildKotakAngka('${kategoriList.length - 1}', 'Kategori'),
+        Expanded(
+          child: ValueListenableBuilder<Set<String>>(
+            valueListenable: AgendaStore.favorit,
+            builder: (context, favorit, _) =>
+                _buildKotakAngka('${favorit.length}', 'Favorit'),
+          ),
+        ),
         const SizedBox(width: 12),
-        _buildKotakAngka('0', 'Agenda'),
+        Expanded(
+          child: ValueListenableBuilder<List<Agenda>>(
+            valueListenable: AgendaStore.agenda,
+            builder: (context, agenda, _) =>
+                _buildKotakAngka('${agenda.length}', 'Agenda'),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildKotakAngka(String angka, String label) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.kartu,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            Text(
-              angka,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: AppColors.teksRedup),
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.kartu,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Text(
+            angka,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppColors.teksRedup),
+          ),
+        ],
       ),
     );
   }
@@ -149,11 +163,13 @@ class _InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String nilai;
+  final VoidCallback? onTap;
 
   const _InfoTile({
     required this.icon,
     required this.label,
     required this.nilai,
+    this.onTap,
   });
 
   @override
@@ -162,6 +178,13 @@ class _InfoTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         child: ListTile(
+          onTap: onTap,
+          trailing: onTap == null
+              ? null
+              : const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.teksRedup,
+                ),
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
