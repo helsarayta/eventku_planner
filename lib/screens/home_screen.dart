@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../data/event_data.dart';
 import '../models/event.dart';
 import '../theme/app_theme.dart';
+import '../utils/hasil_detail.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/event_card.dart';
 import '../widgets/featured_event_card.dart';
 import '../widgets/section_title.dart';
+import 'event_detail_screen.dart';
 
 // Halaman Beranda: sapaan, pencarian, event unggulan, grid kategori,
 // dan event yang segera hadir.
@@ -33,17 +35,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Event> get _hasilSaring {
     return eventTerurut.where((event) {
-      final cocokKategori = _kategoriDipilih == semuaKategori ||
+      final cocokKategori =
+          _kategoriDipilih == semuaKategori ||
           event.category == _kategoriDipilih;
-      final cocokCari =
-          event.title.toLowerCase().contains(_kataKunci.toLowerCase());
+      final cocokCari = event.title.toLowerCase().contains(
+        _kataKunci.toLowerCase(),
+      );
       return cocokKategori && cocokCari;
     }).toList();
   }
 
-  void _bukaDetail() {
-    // Sementara: data event baru dikirim ke Detail di minggu ke-3
-    Navigator.pushNamed(context, '/detail');
+  // Pindah ke Detail dengan Navigator.push + MaterialPageRoute,
+  // objek event dikirim lewat konstruktor EventDetailScreen.
+  Future<void> _bukaDetail(Event event) async {
+    final hasil = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => EventDetailScreen(event: event)),
+    );
+    if (!mounted) return;
+    tanganiHasilDetail(context, event, hasil);
   }
 
   void _resetSaringan() {
@@ -89,7 +99,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 for (final event in eventTerurut.take(3))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: EventCard(event: event, onTap: _bukaDetail),
+                    child: EventCard(
+                      event: event,
+                      onTap: () => _bukaDetail(event),
+                    ),
                   ),
               ],
             ],
@@ -190,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 280,
             child: FeaturedEventCard(
               event: daftar[index],
-              onTap: _bukaDetail,
+              onTap: () => _bukaDetail(daftar[index]),
             ),
           );
         },
@@ -250,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
           for (final event in hasil)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: EventCard(event: event, onTap: _bukaDetail),
+              child: EventCard(event: event, onTap: () => _bukaDetail(event)),
             ),
       ],
     );

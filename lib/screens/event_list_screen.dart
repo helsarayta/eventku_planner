@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/event_data.dart';
 import '../models/event.dart';
+import '../routes.dart';
 import '../theme/app_theme.dart';
+import '../utils/hasil_detail.dart';
 import '../widgets/event_card.dart';
 
 // Halaman Daftar Event: semua event dalam ListView + filter kategori.
@@ -18,19 +20,25 @@ class _EventListScreenState extends State<EventListScreen> {
 
   // Urutan chip: "Semua" dulu, lalu kategori lainnya
   List<String> get _daftarChip => [
-        semuaKategori,
-        for (final k in kategoriList)
-          if (k.nama != semuaKategori) k.nama,
-      ];
+    semuaKategori,
+    for (final k in kategoriList)
+      if (k.nama != semuaKategori) k.nama,
+  ];
 
   List<Event> get _eventTampil {
     if (_kategoriDipilih == semuaKategori) return eventTerurut;
     return eventTerurut.where((e) => e.category == _kategoriDipilih).toList();
   }
 
-  void _bukaDetail() {
-    // Sementara: data event baru dikirim ke Detail di minggu ke-3
-    Navigator.pushNamed(context, '/detail');
+  // Pindah ke Detail lewat named route, objek event dikirim sebagai arguments.
+  Future<void> _bukaDetail(Event event) async {
+    final hasil = await Navigator.pushNamed<bool>(
+      context,
+      AppRoutes.detail,
+      arguments: event,
+    );
+    if (!mounted) return;
+    tanganiHasilDetail(context, event, hasil);
   }
 
   @override
@@ -72,7 +80,9 @@ class _EventListScreenState extends State<EventListScreen> {
                 Text(
                   '${daftarEvent.length} event ditemukan',
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.teksRedup),
+                    fontSize: 12,
+                    color: AppColors.teksRedup,
+                  ),
                 ),
               ],
             ),
@@ -93,7 +103,7 @@ class _EventListScreenState extends State<EventListScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: EventCard(
                           event: daftarEvent[index],
-                          onTap: _bukaDetail,
+                          onTap: () => _bukaDetail(daftarEvent[index]),
                         ),
                       );
                     },
