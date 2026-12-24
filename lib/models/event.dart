@@ -29,6 +29,32 @@ class Event {
   });
 
   bool get isGratis => price == 0;
+
+  // Membuat Event dari JSON backend (GET /api/events).
+  // Contoh tanggal dari server: "2026-12-31".
+  factory Event.fromJson(Map<String, dynamic> json) {
+    final rundownJson = (json['rundown'] as List<dynamic>? ?? const []);
+    return Event(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      category: json['category'] as String,
+      date: DateTime.parse(json['date'] as String),
+      time: json['time'] as String,
+      location: json['location'] as String,
+      price: (json['price'] as num).toInt(),
+      organizer: json['organizer'] as String,
+      imageAsset: json['imageAsset'] as String,
+      isFeatured: json['isFeatured'] as bool? ?? false,
+      description: json['description'] as String,
+      rundown: [
+        for (final r in rundownJson)
+          [
+            (r as Map<String, dynamic>)['jam'] as String,
+            r['kegiatan'] as String,
+          ],
+      ],
+    );
+  }
 }
 
 const List<String> namaHari = [
