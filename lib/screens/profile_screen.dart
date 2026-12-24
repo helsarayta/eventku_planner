@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/agenda_store.dart';
-import '../data/event_data.dart';
 import '../models/agenda.dart';
 import '../routes.dart';
 import '../theme/app_theme.dart';
+import '../widgets/event_data_builder.dart';
 
 // Halaman Profil: identitas pembuat aplikasi dan info aplikasi.
 class ProfileScreen extends StatelessWidget {
@@ -113,7 +113,13 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildStatistik() {
     return Row(
       children: [
-        Expanded(child: _buildKotakAngka('${eventList.length}', 'Event')),
+        Expanded(
+          child: EventDataBuilder(
+            loading: _buildKotakAngka('-', 'Event'),
+            builder: (context, data, _) =>
+                _buildKotakAngka('${data.events.length}', 'Event'),
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: ValueListenableBuilder<Set<String>>(

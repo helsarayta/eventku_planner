@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../data/event_data.dart';
+import '../data/event_repository.dart';
 import '../models/event.dart';
 import '../theme/app_theme.dart';
 import '../utils/hasil_detail.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/event_card.dart';
+import '../widgets/event_data_builder.dart';
 import '../widgets/featured_event_card.dart';
 import '../widgets/section_title.dart';
 import 'event_detail_screen.dart';
@@ -33,8 +35,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool get _sedangMenyaring =>
       _kataKunci.isNotEmpty || _kategoriDipilih != semuaKategori;
 
-  List<Event> get _hasilSaring {
-    return eventTerurut.where((event) {
+  List<Event> _saring(List<Event> semua) {
+    return semua.where((event) {
       final cocokKategori =
           _kategoriDipilih == semuaKategori ||
           event.category == _kategoriDipilih;
@@ -72,42 +74,60 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: EventDataBuilder(
+          // Loading pertama (hanya saat memakai server): header tetap tampil
+          loading: Column(
             children: [
               _buildHeader(),
               _buildPencarian(),
-              if (_sedangMenyaring) ...[
-                const SizedBox(height: 20),
-                _buildGridKategori(jumlahKolom),
-                const SizedBox(height: 12),
-                _buildHasilSaring(),
-              ] else ...[
-                const SizedBox(height: 16),
-                const SectionTitle(title: 'Event Unggulan'),
-                const SizedBox(height: 8),
-                _buildEventUnggulan(),
-                const SizedBox(height: 20),
-                const SectionTitle(title: 'Kategori'),
-                const SizedBox(height: 12),
-                _buildGridKategori(jumlahKolom),
-                const SizedBox(height: 16),
-                const SectionTitle(title: 'Segera Hadir'),
-                const SizedBox(height: 8),
-                for (final event in eventTerurut.take(3))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: EventCard(
-                      event: event,
-                      onTap: () => _bukaDetail(event),
-                    ),
-                  ),
-              ],
+              const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
+          builder: (context, data, memuat) => RefreshIndicator(
+            // Tarik ke bawah untuk mengambil ulang data dari server
+            onRefresh: EventRepository.muatUlang,
+            child: _buildIsi(data, memuat, jumlahKolom),
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildIsi(DataEvent data, bool memuat, int jumlahKolom) {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(),
+          if (data.pakaiCadangan)
+            BannerOffline(pesan: data.pesanError!, memuat: memuat),
+          _buildPencarian(),
+          if (_sedangMenyaring) ...[
+            const SizedBox(height: 20),
+            _buildGridKategori(jumlahKolom),
+            const SizedBox(height: 12),
+            _buildHasilSaring(data.events),
+          ] else ...[
+            const SizedBox(height: 16),
+            const SectionTitle(title: 'Event Unggulan'),
+            const SizedBox(height: 8),
+            _buildEventUnggulan(data.unggulan),
+            const SizedBox(height: 20),
+            const SectionTitle(title: 'Kategori'),
+            const SizedBox(height: 12),
+            _buildGridKategori(jumlahKolom),
+            const SizedBox(height: 16),
+            const SectionTitle(title: 'Segera Hadir'),
+            const SizedBox(height: 8),
+            for (final event in data.events.take(3))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: EventCard(event: event, onTap: () => _bukaDetail(event)),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -189,8 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildEventUnggulan() {
-    final daftar = eventUnggulan;
+  Widget _buildEventUnggulan(List<Event> daftar) {
     return SizedBox(
       height: 210,
       child: ListView.separated(
@@ -234,8 +253,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHasilSaring() {
-    final hasil = _hasilSaring;
+  Widget _buildHasilSaring(List<Event> semua) {
+    final hasil = _saring(semua);
     final judul = _kategoriDipilih == semuaKategori
         ? 'Hasil pencarian'
         : 'Event $_kategoriDipilih';
