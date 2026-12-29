@@ -20,5 +20,20 @@ flutter pub get
 flutter run
 ```
 
+Ambil data dari REST API (opsional, kalau server tidak bisa dihubungi aplikasi memakai data statis):
+```
+flutter run --dart-define=API_URL=https://eventku-api.heydie.my.id
+```
+
+## Tes
+```
+flutter analyze
+flutter test
+```
+
 ## Dokumen
-Proposal dan wireframe ada di folder `docs/`.
+Semua ada di folder `docs/`:
+- `Proposal_EventKu_Planner.pdf`: proposal singkat (minggu 1)
+- `Wireframe_EventKu_Planner.pdf`: wireframe 6 halaman dan alur navigasi (minggu 1)
+- `Laporan_EventKu_Planner.pdf`: laporan akhir (minggu 4)
+- `Slide_EventKu_Planner.pptx` / `.pdf`: slide presentasi (minggu 4)
