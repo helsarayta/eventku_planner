@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:eventku_planner/data/agenda_store.dart';
 import 'package:eventku_planner/main.dart';
+import 'package:eventku_planner/models/agenda.dart';
 
 void main() {
   setUp(AgendaStore.reset);
@@ -113,6 +114,65 @@ void main() {
     expect(find.text('Agenda Saya'), findsOneWidget);
     expect(find.text('Belajar kelompok'), findsOneWidget);
     expect(find.text('Agenda "Belajar kelompok" ditambahkan'), findsOneWidget);
+  });
+
+  testWidgets('Hapus agenda: geser lalu konfirmasi lewat AlertDialog', (
+    tester,
+  ) async {
+    AgendaStore.tambah(Agenda(judul: 'Rapat panitia', tanggal: DateTime(2027)));
+    await tester.pumpWidget(const EventKuApp());
+    await bukaTab(tester, 'Agenda');
+
+    // Geser lalu pilih Batal -> agenda tetap ada
+    await tester.drag(find.text('Rapat panitia'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Hapus agenda?'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rapat panitia'), findsOneWidget);
+    expect(AgendaStore.agenda.value.length, 1);
+
+    // Geser lagi lalu pilih Hapus -> agenda hilang
+    await tester.drag(find.text('Rapat panitia'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    expect(AgendaStore.agenda.value, isEmpty);
+    expect(find.text('Belum ada agenda.'), findsOneWidget);
+  });
+
+  testWidgets('Keluar dari form yang sudah diisi minta konfirmasi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const EventKuApp());
+    await bukaTab(tester, 'Agenda');
+
+    // Form kosong: back langsung kembali tanpa dialog
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Agenda Saya'), findsOneWidget);
+
+    // Form terisi: back memunculkan dialog
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Draft');
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Buang isian?'), findsOneWidget);
+
+    await tester.tap(find.text('Lanjut mengisi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah Agenda'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Agenda Saya'), findsOneWidget);
+    expect(AgendaStore.agenda.value, isEmpty);
   });
 
   testWidgets('Profil -> Tentang lewat named route', (tester) async {
