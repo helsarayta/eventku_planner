@@ -57,6 +57,36 @@ class _AddAgendaScreenState extends State<AddAgendaScreen> {
     Navigator.pop(context, agendaBaru);
   }
 
+  bool get _adaIsian =>
+      _judulController.text.trim().isNotEmpty ||
+      _lokasiController.text.trim().isNotEmpty ||
+      _catatanController.text.trim().isNotEmpty;
+
+  // Dipanggil saat tombol back ditekan. Kalau form sudah diisi,
+  // tampilkan AlertDialog supaya isian tidak hilang tanpa sengaja.
+  Future<void> _konfirmasiKeluar() async {
+    final keluar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.kartu,
+        title: const Text('Buang isian?'),
+        content: const Text('Agenda yang sedang diisi belum disimpan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Lanjut mengisi'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.pink),
+            child: const Text('Buang'),
+          ),
+        ],
+      ),
+    );
+    if (keluar == true && mounted) Navigator.pop(context);
+  }
+
   InputDecoration _gayaInput(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
@@ -83,78 +113,88 @@ class _AddAgendaScreenState extends State<AddAgendaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Agenda')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            _label('Judul Agenda *'),
-            TextFormField(
-              controller: _judulController,
-              textInputAction: TextInputAction.next,
-              decoration: _gayaInput(
-                'Contoh: Nonton Jazz di Taman',
-                Icons.title,
-              ),
-              validator: (nilai) {
-                if (nilai == null || nilai.trim().isEmpty) {
-                  return 'Judul agenda wajib diisi';
-                }
-                return null;
-              },
-            ),
-            _label('Tanggal'),
-            Material(
-              color: AppColors.kartu,
-              borderRadius: BorderRadius.circular(14),
-              child: ListTile(
-                onTap: _pilihTanggal,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+    return PopScope(
+      // Kalau form masih kosong, back langsung menutup halaman.
+      // Kalau sudah ada isian, tahan dulu dan minta konfirmasi.
+      canPop: !_adaIsian,
+      onPopInvokedWithResult: (sudahPop, _) {
+        if (!sudahPop) _konfirmasiKeluar();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Tambah Agenda')),
+        body: Form(
+          key: _formKey,
+          // Bangun ulang saat isian berubah supaya canPop ikut diperbarui
+          onChanged: () => setState(() {}),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            children: [
+              _label('Judul Agenda *'),
+              TextFormField(
+                controller: _judulController,
+                textInputAction: TextInputAction.next,
+                decoration: _gayaInput(
+                  'Contoh: Nonton Jazz di Taman',
+                  Icons.title,
                 ),
-                leading: const Icon(Icons.calendar_month_rounded),
-                title: Text(formatTanggalPanjang(_tanggal)),
-                trailing: const Icon(
-                  Icons.edit_calendar_rounded,
-                  color: AppColors.aksen2,
-                ),
+                validator: (nilai) {
+                  if (nilai == null || nilai.trim().isEmpty) {
+                    return 'Judul agenda wajib diisi';
+                  }
+                  return null;
+                },
               ),
-            ),
-            _label('Lokasi'),
-            TextFormField(
-              controller: _lokasiController,
-              textInputAction: TextInputAction.next,
-              decoration: _gayaInput(
-                'Contoh: Taman Indonesia Kaya',
-                Icons.location_on_rounded,
-              ),
-            ),
-            _label('Catatan'),
-            TextFormField(
-              controller: _catatanController,
-              maxLines: 3,
-              decoration: _gayaInput('Tulis catatan...', Icons.notes_rounded),
-            ),
-            const SizedBox(height: 28),
-            ElevatedButton.icon(
-              onPressed: _simpan,
-              icon: const Icon(Icons.save_rounded),
-              label: const Text(
-                'Simpan Agenda',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.aksen,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+              _label('Tanggal'),
+              Material(
+                color: AppColors.kartu,
+                borderRadius: BorderRadius.circular(14),
+                child: ListTile(
+                  onTap: _pilihTanggal,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  leading: const Icon(Icons.calendar_month_rounded),
+                  title: Text(formatTanggalPanjang(_tanggal)),
+                  trailing: const Icon(
+                    Icons.edit_calendar_rounded,
+                    color: AppColors.aksen2,
+                  ),
                 ),
               ),
-            ),
-          ],
+              _label('Lokasi'),
+              TextFormField(
+                controller: _lokasiController,
+                textInputAction: TextInputAction.next,
+                decoration: _gayaInput(
+                  'Contoh: Taman Indonesia Kaya',
+                  Icons.location_on_rounded,
+                ),
+              ),
+              _label('Catatan'),
+              TextFormField(
+                controller: _catatanController,
+                maxLines: 3,
+                decoration: _gayaInput('Tulis catatan...', Icons.notes_rounded),
+              ),
+              const SizedBox(height: 28),
+              ElevatedButton.icon(
+                onPressed: _simpan,
+                icon: const Icon(Icons.save_rounded),
+                label: const Text(
+                  'Simpan Agenda',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.aksen,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

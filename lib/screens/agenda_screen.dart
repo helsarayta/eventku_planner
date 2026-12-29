@@ -47,6 +47,31 @@ class AgendaScreen extends StatelessWidget {
       );
   }
 
+  // AlertDialog konfirmasi sebelum agenda benar-benar dihapus.
+  // Mengembalikan true kalau pengguna menekan "Hapus".
+  Future<bool> _konfirmasiHapus(BuildContext context, Agenda item) async {
+    final jawab = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.kartu,
+        title: const Text('Hapus agenda?'),
+        content: Text('Agenda "${item.judul}" akan dihapus dari daftar.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.pink),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    return jawab ?? false;
+  }
+
   Future<void> _bukaDetail(BuildContext context, Agenda item) async {
     final event = item.event;
     if (event == null) return;
@@ -87,6 +112,7 @@ class AgendaScreen extends StatelessWidget {
                 child: Dismissible(
                   key: ObjectKey(item),
                   direction: DismissDirection.endToStart,
+                  confirmDismiss: (_) => _konfirmasiHapus(context, item),
                   onDismissed: (_) => _hapus(context, item),
                   background: Container(
                     alignment: Alignment.centerRight,
